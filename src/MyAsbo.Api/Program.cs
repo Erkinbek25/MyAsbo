@@ -54,8 +54,32 @@ namespace MyAsbo.Api
                         ValidateAudience = true,
                         ValidAudience = jwtOptions.Audience,
 
-                        ValidateLifetime = true
+                        ValidateLifetime = true,
+                        ClockSkew = TimeSpan.Zero
+                    };
 
+                    options.Events = new JwtBearerEvents
+                    {
+                        OnChallenge = async context =>
+                        {
+                            context.HandleResponse();
+
+                            var message = context.AuthenticateFailure is SecurityTokenExpiredException
+                            ? "Token muddati tugagan qaytadan login qiling"
+                            : "Avtorizatsiyadan o'tmagan";
+                            
+                            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                            await context.Response.WriteAsJsonAsync(new { message });
+                        },
+
+                        OnForbidden = async context =>
+                        {
+                            context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                            await context.Response.WriteAsJsonAsync(new
+                            {
+                                message = "Bu amalni bajarishga ruxsatingiz yo'q"
+                            });
+                        }
                     };
                 
                 });
