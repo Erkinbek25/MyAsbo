@@ -29,7 +29,7 @@ public class UsersController : ControllerBase
 		var organizationId = User.FindFirstValue(CustomClaimTypes.OrganizationId);
 
 
-        return Ok(new {id, login, role });
+        return Ok(new {id, login, role, organizationId });
 	}
 
 	[HttpPost]
@@ -42,9 +42,9 @@ public class UsersController : ControllerBase
 			throw new CustomException(403, "Siz hech qaysi tashkilotga biriktirilmagansiz");
 		}
 
-		var organizatonId = long.Parse(organizationIdClaim);
+		var organizationId = long.Parse(organizationIdClaim);
 
-		var result = await _userService.CreateAsync(dto, organizatonId);
+		var result = await _userService.CreateAsync(dto, organizationId);
 		return Ok(result);
 	}
 }
