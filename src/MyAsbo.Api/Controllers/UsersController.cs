@@ -32,13 +32,6 @@ public class UsersController : ControllerBase
         return Ok(new {id, login, role });
 	}
 
-	[HttpGet("admin-test")]
-	[Authorize(Roles = "Admin")]
-	public IActionResult AdminTest()
-	{
-		return Ok(new { message = "siz Adminsiz, xush kelibsiz!"});
-	}
-
 	[HttpPost]
 	[Authorize(Roles = "Director")]
 	public async Task<IActionResult> Create(UserCreateDto dto)
