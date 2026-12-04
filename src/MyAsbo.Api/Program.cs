@@ -36,6 +36,8 @@ namespace MyAsbo.Api
 
             builder.Services.AddScoped<IAuthService, AuthService>();
 
+            builder.Services.AddScoped<IUserService, UserService>();
+
             var jwtOptions = builder.Configuration
                 .GetSection(JwtOptions.SectionName)
                 .Get<JwtOptions>()!;

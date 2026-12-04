@@ -6,6 +6,7 @@ using MyAsbo.Service.Options;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
+using MyAsbo.Service.Constants;
 
 namespace MyAsbo.Service.Services;
 
@@ -25,6 +26,11 @@ public class TokenService : ITokenService
             new Claim(ClaimTypes.Role, user.Role.ToString())
         };
         
+        if(user.OrganizationId is not null)
+        {
+            claims.Add(new Claim(CustomClaimTypes.OrganizationId,
+                user.OrganizationId.Value.ToString()));
+        }
 
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_options.SecretKey));
 
