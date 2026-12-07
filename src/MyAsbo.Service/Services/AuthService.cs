@@ -6,6 +6,7 @@ using MyAsbo.Service.DTOs.Users;
 using MyAsbo.Service.Exceptions;
 using MyAsbo.Service.Helpers;
 using MyAsbo.Service.Interfaces;
+using MyAsbo.Service.Mappings;
 
 namespace MyAsbo.Service.Services;
 
@@ -77,18 +78,8 @@ public class AuthService : IAuthService
         await _userRepository.InsertAsync(user);
         await _userRepository.SaveChangesAsync();
 
-        return new UserResultDto
-        {
-            Id = user.Id,
-            FirstName = user.FirstName,
-            LastName= user.LastName,
-            MiddleName= user.MiddleName,
-            Login= user.Login,
-            PhoneNumber= user.PhoneNumber,
-            Role = user.Role,
-            IsActive = user.IsActive,
-            OrganizationId = user.OrganizationId,
-        };
+        return user.ToResultDto();  
+        
 
     }
 }

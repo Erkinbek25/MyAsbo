@@ -1,6 +1,5 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using MyAsbo.Api.Controllers;
 using MyAsbo.Service.Constants;
 using MyAsbo.Service.DTOs.Users;
 using MyAsbo.Service.Exceptions;
@@ -32,20 +31,42 @@ public class UsersController : ControllerBase
         return Ok(new {id, login, role, organizationId });
 	}
 
-	[HttpPost]
-	[Authorize(Roles = "Director")]
-	public async Task<IActionResult> Create(UserCreateDto dto)
+	
+	[HttpGet]
+	[Authorize(Roles = "Director,HumanResources")]
+	public async Task<IActionResult> GetAll()
 	{
-		var organizationIdClaim = User.FindFirstValue(CustomClaimTypes.OrganizationId);
-		if(organizationIdClaim is null)
-		{
-			throw new CustomException(403, "Siz hech qaysi tashkilotga biriktirilmagansiz");
-		}
-
-		var organizationId = long.Parse(organizationIdClaim);
-
-		var result = await _userService.CreateAsync(dto, organizationId);
+		var result = await _userService.GetAllAsync(GetOrganizationId());
 		return Ok(result);
 	}
+
+    [HttpGet("{id:long}")]
+    [Authorize(Roles = "Director,HumanResources")]
+	public async Task<IActionResult> GetById(long id)
+	{
+		var result = await _userService.GetByIdAsync(id, GetOrganizationId());
+		return Ok(result);
+	}
+
+    [HttpPost]
+    [Authorize(Roles = "Director")]
+    public async Task<IActionResult> Create(UserCreateDto dto)
+    {
+
+        var result = await _userService.CreateAsync(dto, GetOrganizationId());
+        return Ok(result);
+    }
+
+
+    private long GetOrganizationId()
+    {
+		var claim = User.FindFirstValue(CustomClaimTypes.OrganizationId);
+		if(claim is null)
+		{
+			throw new CustomException(403, "Siz hech qaysi tashkilotga biriktrilmagansiz");
+		}
+
+		return long.Parse(claim);
+    }	
 }
 
