@@ -1,11 +1,13 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using MyAsbo.Data.IRepositories;
 using MyAsbo.Domain.Entities;
+using MyAsbo.Domain.Enums;
 using MyAsbo.Service.DTOs.Users;
 using MyAsbo.Service.Exceptions;
 using MyAsbo.Service.Helpers;
 using MyAsbo.Service.Interfaces;
 using MyAsbo.Service.Mappings;
+using Npgsql.TypeMapping;
 
 namespace MyAsbo.Service.Services;
 
@@ -46,6 +48,36 @@ public class UserService : IUserService
 
     }
 
+    public async Task DeactivateAsync(long id, long organizationId)
+    {
+        var user = await GetUserOrThrowAsync (id, organizationId);
+
+        if(user.Role == UserRole.Director)
+        {
+            throw new CustomException(400, "Direktorni Faolsizlantrib bo'lmaydi");
+        }
+
+        user.IsActive = false;
+
+        _userRepository.Update(user);
+        await _userRepository.SaveChangesAsync();
+    }
+
+    public async Task ActivateAsync(long id, long organizationId)
+    {
+        var user = await GetUserOrThrowAsync(id, organizationId);
+
+        if (user.Role == UserRole.Director)
+        {
+            throw new CustomException(400, "Direktorni Faolsizlantrib bo'lmaydi");
+        }
+
+        user.IsActive = true;
+
+        _userRepository.Update(user);
+        await _userRepository.SaveChangesAsync();
+    }
+
     public async Task<IEnumerable<UserResultDto>> GetAllAsync(long organizationId)
     {
         var users = await _userRepository
@@ -59,6 +91,35 @@ public class UserService : IUserService
 
     public async Task<UserResultDto> GetByIdAsync(long id, long organizationId)
     {
+        var user = await GetUserOrThrowAsync(id, organizationId);
+
+        return user.ToResultDto();
+
+    }
+
+    public async Task<UserResultDto> UpdateAsync(long id, UserUpdateDto dto, long organizationId)
+    {
+        var user = await GetUserOrThrowAsync(id, organizationId);
+
+        if(user.Role == UserRole.Director)
+        {
+            throw new CustomException(400, "Direktor ma'lumotlarini bu yerdan o'zgartrib bo'lmaydi");
+        }
+
+        user.FirstName = dto.FirstName;
+        user.LastName = dto.LastName;
+        user.MiddleName = dto.MiddleName;
+        user.PhoneNumber = dto.PhoneNumber;
+        user.Role = dto.Role;
+
+        _userRepository.Update(user);
+        await _userRepository.SaveChangesAsync();
+
+        return user.ToResultDto();
+    }
+
+    public async Task<User> GetUserOrThrowAsync(long id, long organizationId)
+    {
         var user = await _userRepository
             .SelectAsync(u => u.Id == id && u.OrganizationId == organizationId);
 
@@ -66,8 +127,8 @@ public class UserService : IUserService
         {
             throw new CustomException(404, "Xodim topilmadi");
         }
-            
-        return user.ToResultDto();
+
+        return user;
     }
 }
 
