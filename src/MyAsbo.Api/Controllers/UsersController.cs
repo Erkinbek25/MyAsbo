@@ -57,6 +57,29 @@ public class UsersController : ControllerBase
         return Ok(result);
     }
 
+	[HttpPut("{id:long}")]
+	[Authorize(Roles = "Director")]
+	public async Task<IActionResult> Update(long id, UserUpdateDto dto)
+	{
+		var result = await _userService.UpdateAsync(id, dto, GetOrganizationId());
+		return Ok(result);
+	}
+
+	[HttpDelete("{id:long}")]
+	[Authorize(Roles = "Director")]
+	public async Task<IActionResult> Deactivate(long id)
+	{
+		await _userService.DeactivateAsync(id, GetOrganizationId());
+		return NoContent();
+	}
+
+    [HttpPut("{id:long}-activate")]
+    [Authorize(Roles = "Director")]
+    public async Task<IActionResult> Activate(long id)
+    {
+        await _userService.ActivateAsync(id, GetOrganizationId());
+        return NoContent();
+    }
 
     private long GetOrganizationId()
     {

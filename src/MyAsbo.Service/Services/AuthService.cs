@@ -37,6 +37,11 @@ public class AuthService : IAuthService
             throw new CustomException(401, "Login yoki parol noto'g'ri");
         }
 
+        if(!user.IsActive)
+        {
+            throw new CustomException(403, "Hisobingiz faolsizlantirilgan. Rahbaringizga murojaat qiling");
+        }
+
         return _tokenService.GenerateToken(user);
 
     }
