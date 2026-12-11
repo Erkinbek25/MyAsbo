@@ -5,7 +5,7 @@ namespace MyAsbo.Service.DTOs.Users;
 
 public class UserUpdateDto
 {
-    [Required(ErrorMessage = "Ism kritilishi shart")]
+    [Required(ErrorMessage = "Ism kiritilishi shart")]
     [StringLength(100, ErrorMessage = "Ism 100 belgidan oshmasligi kerak")]
     public string FirstName { get; set; } = string.Empty;
 
@@ -20,7 +20,7 @@ public class UserUpdateDto
     public string? PhoneNumber { get; set; }
 
     [Range((int)UserRole.Accountant, (int)UserRole.HumanResources, 
-        ErrorMessage ="Rol faqat Buxgater yoki kadr bo'lishi mumkin")]
+        ErrorMessage = "Rol faqat Buxgalter yoki kadr bo'lishi mumkin")]
     public UserRole Role { get; set; }
 
 }
