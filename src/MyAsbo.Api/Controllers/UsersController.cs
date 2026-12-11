@@ -73,7 +73,7 @@ public class UsersController : ControllerBase
 		return NoContent();
 	}
 
-    [HttpPut("{id:long}-activate")]
+    [HttpPost("{id:long}/activate")]
     [Authorize(Roles = "Director")]
     public async Task<IActionResult> Activate(long id)
     {
@@ -86,7 +86,7 @@ public class UsersController : ControllerBase
 		var claim = User.FindFirstValue(CustomClaimTypes.OrganizationId);
 		if(claim is null)
 		{
-			throw new CustomException(403, "Siz hech qaysi tashkilotga biriktrilmagansiz");
+			throw new CustomException(403, "Siz hech qaysi tashkilotga biriktirilmagansiz");
 		}
 
 		return long.Parse(claim);

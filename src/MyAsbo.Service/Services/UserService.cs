@@ -7,7 +7,6 @@ using MyAsbo.Service.Exceptions;
 using MyAsbo.Service.Helpers;
 using MyAsbo.Service.Interfaces;
 using MyAsbo.Service.Mappings;
-using Npgsql.TypeMapping;
 
 namespace MyAsbo.Service.Services;
 
@@ -54,7 +53,7 @@ public class UserService : IUserService
 
         if(user.Role == UserRole.Director)
         {
-            throw new CustomException(400, "Direktorni Faolsizlantrib bo'lmaydi");
+            throw new CustomException(400, "Direktorni faolsizlantirib bo'lmaydi");
         }
 
         user.IsActive = false;
@@ -66,11 +65,6 @@ public class UserService : IUserService
     public async Task ActivateAsync(long id, long organizationId)
     {
         var user = await GetUserOrThrowAsync(id, organizationId);
-
-        if (user.Role == UserRole.Director)
-        {
-            throw new CustomException(400, "Direktorni Faolsizlantrib bo'lmaydi");
-        }
 
         user.IsActive = true;
 
@@ -103,7 +97,7 @@ public class UserService : IUserService
 
         if(user.Role == UserRole.Director)
         {
-            throw new CustomException(400, "Direktor ma'lumotlarini bu yerdan o'zgartrib bo'lmaydi");
+            throw new CustomException(400, "Direktor ma'lumotlarini bu yerdan o'zgartirib bo'lmaydi");
         }
 
         user.FirstName = dto.FirstName;
@@ -118,7 +112,7 @@ public class UserService : IUserService
         return user.ToResultDto();
     }
 
-    public async Task<User> GetUserOrThrowAsync(long id, long organizationId)
+    private async Task<User> GetUserOrThrowAsync(long id, long organizationId)
     {
         var user = await _userRepository
             .SelectAsync(u => u.Id == id && u.OrganizationId == organizationId);
