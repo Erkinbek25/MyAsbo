@@ -10,6 +10,8 @@ using MyAsbo.Service.Options;
 using MyAsbo.Service.Services;
 using System.Text;
 using Microsoft.OpenApi.Models;
+using MyAsbo.Domain.Entities;
+using System.Security.Claims;
 
 namespace MyAsbo.Api
 {
@@ -81,6 +83,33 @@ namespace MyAsbo.Api
                             {
                                 message = "Bu amalni bajarishga ruxsatingiz yo'q"
                             });
+                        },
+
+                        OnTokenValidated = async context =>
+                        {
+                            var userIdClaim = context.Principal?.FindFirstValue(ClaimTypes.NameIdentifier);
+                            if(!long.TryParse(userIdClaim, out var userId))
+                            {
+                                context.Fail("Tokenda foydalanuvchi Id si yo'q");
+                                return;
+                            }
+
+                            var userRepository = context.HttpContext.RequestServices
+                            .GetRequiredService<IRepository<User>>();
+
+                            var user = await userRepository.SelectAsync(u => u.Id == userId);
+
+                            if(user is null || !user.IsActive)
+                            {
+                                context.Fail("Foydalanuvchi topilmadi yoki faolsizlantirilgan");
+                                return;
+                            }
+
+                            var tokenRole = context.Principal!.FindFirstValue(ClaimTypes.Role);
+                            if(tokenRole != user.Role.ToString())
+                            {
+                                context.Fail("Foydalanuvchi roli o'zgargan");
+                            }
                         }
                     };
                 
