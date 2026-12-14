@@ -19,7 +19,7 @@ public class UsersController : ControllerBase
 		_userService = userService;
 	}
 
-    [HttpGet("me")]
+	[HttpGet("me")]
 	public IActionResult GetMe()
 	{
 		var id = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -28,10 +28,10 @@ public class UsersController : ControllerBase
 		var organizationId = User.FindFirstValue(CustomClaimTypes.OrganizationId);
 
 
-        return Ok(new {id, login, role, organizationId });
+		return Ok(new { id, login, role, organizationId });
 	}
 
-	
+
 	[HttpGet]
 	[Authorize(Roles = "Director,HumanResources")]
 	public async Task<IActionResult> GetAll()
@@ -40,15 +40,15 @@ public class UsersController : ControllerBase
 		return Ok(result);
 	}
 
-    [HttpGet("{id:long}")]
-    [Authorize(Roles = "Director,HumanResources")]
+	[HttpGet("{id:long}")]
+	[Authorize(Roles = "Director,HumanResources")]
 	public async Task<IActionResult> GetById(long id)
 	{
 		var result = await _userService.GetByIdAsync(id, GetOrganizationId());
 		return Ok(result);
 	}
 
-    [HttpPost]
+	[HttpPost("create")]
     [Authorize(Roles = "Director")]
     public async Task<IActionResult> Create(UserCreateDto dto)
     {
