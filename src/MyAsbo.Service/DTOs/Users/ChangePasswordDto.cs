@@ -4,7 +4,7 @@ namespace MyAsbo.Service.DTOs.Users;
 
 public class ChangePasswordDto
 {
-    [Required(ErrorMessage = "Joriy prol kiritilishi shart")]
+    [Required(ErrorMessage = "Joriy parol kiritilishi shart")]
     public string CurrentPassword { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "Yangi parol kiritilishi shart")]

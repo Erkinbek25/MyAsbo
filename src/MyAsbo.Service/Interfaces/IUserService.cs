@@ -11,7 +11,6 @@ public interface IUserService
     Task DeactivateAsync(long id, long organizationId);
     Task ActivateAsync(long id, long organizationId);
     Task ChangePasswordAsync(long id, ChangePasswordDto passwordDto);
-    Task ResetPasswordAsync(long id, ResetPasswordDto resetpasswordDto, long organizarionId );
+    Task ResetPasswordAsync(long id, ResetPasswordDto resetPasswordDto, long organizationId );
 
 }
-

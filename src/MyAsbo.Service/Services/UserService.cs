@@ -1,6 +1,4 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.ChangeTracking.Internal;
-using Microsoft.IdentityModel.Tokens;
 using MyAsbo.Data.IRepositories;
 using MyAsbo.Domain.Entities;
 using MyAsbo.Domain.Enums;
@@ -103,7 +101,7 @@ public class UserService : IUserService
 
         if(user.Role == UserRole.Director)
         {
-            throw new CustomException(400, "Direktor parolini bu yerda tilab bo'lmaydi");
+            throw new CustomException(400, "Direktor parolini bu yerda tiklab bo'lmaydi");
         }
 
         user.PasswordHash = PasswordHelper.Hash(resetpasswordDto.NewPassword);
