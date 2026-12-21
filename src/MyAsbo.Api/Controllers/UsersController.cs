@@ -81,6 +81,23 @@ public class UsersController : ControllerBase
         return NoContent();
     }
 
+	[HttpPut("me/password")]
+	public async Task<IActionResult> ChangePassword(ChangePasswordDto dto)
+	{
+		await _userService.ChangePasswordAsync(GetUserId(), dto);
+		return NoContent();
+
+	}
+
+	[HttpPost("{id:long}/reset-password")]
+	[Authorize(Roles = "Director")]
+	public async Task<IActionResult> ResetPassword(long id, ResetPasswordDto dto)
+	{
+		await _userService.ResetPasswordAsync(id, dto, GetOrganizationId());
+		return NoContent();
+	}
+
+
     private long GetOrganizationId()
     {
 		var claim = User.FindFirstValue(CustomClaimTypes.OrganizationId);
@@ -91,5 +108,16 @@ public class UsersController : ControllerBase
 
 		return long.Parse(claim);
     }	
+
+	private long GetUserId()
+	{
+		var claim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+		if(!long.TryParse(claim, out var userId))
+		{
+			throw new CustomException(401, "Avtorizatsiyadan o'tilmagan");
+		}
+
+		return userId;
+	}
 }
 

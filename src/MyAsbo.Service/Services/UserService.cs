@@ -71,6 +71,44 @@ public class UserService : IUserService
         _userRepository.Update(user);
         await _userRepository.SaveChangesAsync();
     }
+    public async Task ChangePasswordAsync(long userId, ChangePasswordDto passwordDto)
+    {
+        var user = await _userRepository.SelectAsync(u => u.Id == userId);
+        if(user is null)
+        {
+            throw new CustomException(404, "Foydalanuvchi topilmadi");
+        }
+
+        if(!PasswordHelper.Verify(passwordDto.CurrentPassword, user.PasswordHash))
+        {
+            throw new CustomException(400, "Joriy parol noto'g'ri");
+        }
+
+        if (PasswordHelper.Verify(passwordDto.NewPassword, user.PasswordHash))
+        {
+            throw new CustomException(400, "Yangi parol joriy paroldan farq qilishi kerak");
+        }  
+
+        user.PasswordHash = PasswordHelper.Hash(passwordDto.NewPassword);
+        
+        _userRepository.Update(user);
+        await _userRepository.SaveChangesAsync();
+    }
+
+    public async Task ResetPasswordAsync(long id, ResetPasswordDto resetpasswordDto, long organizationId)
+    {
+        var user = await GetUserOrThrowAsync(id, organizationId);
+
+        if(user.Role == UserRole.Director)
+        {
+            throw new CustomException(400, "Direktor parolini bu yerda tiklab bo'lmaydi");
+        }
+
+        user.PasswordHash = PasswordHelper.Hash(resetpasswordDto.NewPassword);
+
+        _userRepository.Update(user);
+        await _userRepository.SaveChangesAsync();
+    }
 
     public async Task<IEnumerable<UserResultDto>> GetAllAsync(long organizationId)
     {
@@ -124,6 +162,8 @@ public class UserService : IUserService
 
         return user;
     }
+
+    
 }
 
 
