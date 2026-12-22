@@ -23,7 +23,8 @@ public class TokenService : ITokenService
         {
             new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
             new Claim(ClaimTypes.Name, user.Login),
-            new Claim(ClaimTypes.Role, user.Role.ToString())
+            new Claim(ClaimTypes.Role, user.Role.ToString()),
+            new Claim(CustomClaimTypes.SecurityStamp, user.SecurityStamp)
         };
         
         if(user.OrganizationId is not null)

@@ -12,6 +12,7 @@ using System.Text;
 using Microsoft.OpenApi.Models;
 using MyAsbo.Domain.Entities;
 using System.Security.Claims;
+using MyAsbo.Service.Constants;
 
 namespace MyAsbo.Api
 {
@@ -109,6 +110,13 @@ namespace MyAsbo.Api
                             if(tokenRole != user.Role.ToString())
                             {
                                 context.Fail("Foydalanuvchi roli o'zgargan");
+                                return;
+                            }
+
+                            var tokenStamp = context.Principal.FindFirstValue(CustomClaimTypes.SecurityStamp);
+                            if(tokenRole != user.SecurityStamp)
+                            {
+                                context.Fail("Parol o'zgargan, qaytadan login qiling");
                             }
                         }
                     };

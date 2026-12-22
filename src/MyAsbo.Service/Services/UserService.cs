@@ -89,7 +89,8 @@ public class UserService : IUserService
             throw new CustomException(400, "Yangi parol joriy paroldan farq qilishi kerak");
         }  
 
-        user.PasswordHash = PasswordHelper.Hash(passwordDto.NewPassword);
+       
+        SetPassword(user, passwordDto.NewPassword);
         
         _userRepository.Update(user);
         await _userRepository.SaveChangesAsync();
@@ -104,8 +105,8 @@ public class UserService : IUserService
             throw new CustomException(400, "Direktor parolini bu yerda tiklab bo'lmaydi");
         }
 
-        user.PasswordHash = PasswordHelper.Hash(resetpasswordDto.NewPassword);
-
+      
+        SetPassword(user, resetpasswordDto.NewPassword);
         _userRepository.Update(user);
         await _userRepository.SaveChangesAsync();
     }
@@ -161,6 +162,12 @@ public class UserService : IUserService
         }
 
         return user;
+    }
+
+    private static void SetPassword(User user, string newpassword)
+    {
+        user.PasswordHash = PasswordHelper.Hash(newpassword);
+        user.SecurityStamp = Guid.NewGuid().ToString();
     }
 
     

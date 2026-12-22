@@ -13,6 +13,7 @@ namespace MyAsbo.Domain.Entities
         public string PasswordHash { get; set; } = string.Empty;
         public UserRole Role { get; set; }
         public bool IsActive { get; set; } = true;
+        public string SecurityStamp { get; set; } = Guid.NewGuid().ToString();
 
         public long? OrganizationId { get; set; }
         public Organization? Organization { get; set; }
