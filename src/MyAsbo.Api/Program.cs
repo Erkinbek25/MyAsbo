@@ -114,7 +114,7 @@ namespace MyAsbo.Api
                             }
 
                             var tokenStamp = context.Principal.FindFirstValue(CustomClaimTypes.SecurityStamp);
-                            if(tokenRole != user.SecurityStamp)
+                            if(tokenStamp != user.SecurityStamp)
                             {
                                 context.Fail("Parol o'zgargan, qaytadan login qiling");
                             }
