@@ -2,6 +2,7 @@
 using MyAsbo.Data.IRepositories;
 using MyAsbo.Domain.Entities;
 using MyAsbo.Domain.Enums;
+using MyAsbo.Service.DTOs.Commons;
 using MyAsbo.Service.DTOs.Users;
 using MyAsbo.Service.Exceptions;
 using MyAsbo.Service.Helpers;
@@ -111,14 +112,43 @@ public class UserService : IUserService
         await _userRepository.SaveChangesAsync();
     }
 
-    public async Task<IEnumerable<UserResultDto>> GetAllAsync(long organizationId)
+    public async Task<PagedResult<UserResultDto>> GetAllAsync(long organizationId, 
+        UserFilterDto filter)
     {
-        var users = await _userRepository
-            .SelectAll(u => u.OrganizationId == organizationId)
-            .OrderBy(u => u.Id)
+        var query = _userRepository.SelectAll(u => u.OrganizationId == organizationId);
+
+        if (!string.IsNullOrWhiteSpace(filter.Search))
+        {
+            var search = filter.Search.Trim().ToLower();
+            query = query.Where(u =>
+            u.LastName.ToLower().Contains(search) ||
+            u.FirstName.ToLower().Contains(search) ||
+            u.Login.ToLower().Contains(search));
+        }
+
+        if (filter.IsActive is not null)
+        {
+            var isActive = filter.IsActive.Value;
+            query = query.Where(u => u.IsActive == isActive);
+        }
+
+        var totalCount = await query.CountAsync();
+
+        var users = await query
+            .OrderBy(u => u.LastName)
+            .ThenBy(u => u.FirstName)
+            .ThenBy(u => u.Id)
+            .Skip((filter.Page - 1) * filter.PageSize)
+            .Take(filter.PageSize)
             .ToListAsync();
-        
-        return users.Select(u => u.ToResultDto());
+
+        return new PagedResult<UserResultDto>
+        {
+            Items = users.Select(u => u.ToResultDto()),
+            Page = filter.Page,
+            PageSize = filter.PageSize,
+            TotalCount = totalCount
+        };
                     
     }
 

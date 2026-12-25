@@ -34,10 +34,10 @@ public class UsersController : ControllerBase
 
 	[HttpGet]
 	[Authorize(Roles = "Director,HumanResources")]
-	public async Task<IActionResult> GetAll()
+	public async Task<IActionResult> GetAll([FromQuery] UserFilterDto filter)
 	{
-		var result = await _userService.GetAllAsync(GetOrganizationId());
-		return Ok(result);
+		var result = await _userService.GetAllAsync(GetOrganizationId(), filter);
+		return Ok(result);	
 	}
 
 	[HttpGet("{id:long}")]
